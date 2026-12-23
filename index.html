@@ -1,32 +1,39 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-	<title>contravariant.org</title>
-	<link href="https://fonts.googleapis.com/css?family=Ubuntu" rel="stylesheet">
-	<style type="text/css">
-	  body, html {height: 99%; }
-	
-		#outer {height: 100%; overflow: hidden; position: relative; width: 100%;}
-		#outer[id] {display: table; position: static;}
-		
-		#middle {position: absolute; top: 50%; width: 100%; text-align: center;} /* for explorer only*/
-		#middle[id] {display: table-cell; vertical-align: middle; position: static;}
-						
-		div.ubuntu {
-		  font-family: 'Ubuntu', sans-serif;
-		  font-size: 100px;
-		  letter-spacing: 0.2em;
-		}
-		
-		body {
-		  background-color: DarkSlateGrey;
-		  color: LightSlateGrey;
-		}
-	</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>contravariant.org</title>
+  <meta name="description" content="contravariant.org, a personal site.">
+  <meta name="theme-color" content="#2f4f4f">
+  <link rel="canonical" href="https://contravariant.org/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/jura-400.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {
+      font-family: Jura;
+      src: url("/fonts/jura-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: #2f4f4f;
+      color: #c3d0da;
+    }
+    h1 {
+      margin: 0 -0.2em 0 0; /* offsets the spacing after the last letter */
+      font: 400 min(6.5vw, 100px)/1.2 Jura, sans-serif;
+      letter-spacing: 0.2em;
+      white-space: nowrap;
+    }
+  </style>
 </head>
 <body>
-<div id="outer">
-	<div id="middle" class="ubuntu">contravariant.org</div>
-</div>
+  <h1>contravariant.org</h1>
 </body>
 </html>
