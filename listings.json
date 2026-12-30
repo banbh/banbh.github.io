@@ -1,0 +1,12 @@
+[
+  {
+    "listing": "/blog.html",
+    "items": [
+      "/posts/pascals-triangle/index.html",
+      "/posts/formatting-haskell/index.html",
+      "/posts/relative-spreadsheets/index.html",
+      "/posts/are-partial-functions-null-in-sheeps/index.html",
+      "/posts/the-inevitable-first-post/index.html"
+    ]
+  }
+]

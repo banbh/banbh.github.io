@@ -1,0 +1,51 @@
+[
+  {
+    "objectID": "posts/the-inevitable-first-post/index.html",
+    "href": "posts/the-inevitable-first-post/index.html",
+    "title": "The Inevitable First Post",
+    "section": "",
+    "text": "My first post.\n\nA block quote with two lines\n\nAlso, here is some code with a printf\nvoid main() {\n  printf(\"hello\");\n}\nSo there. This should not be on a new line. Nor should this.\nThis should be on a new line.\n\nAnd this should be two lines down."
+  },
+  {
+    "objectID": "posts/pascals-triangle/index.html",
+    "href": "posts/pascals-triangle/index.html",
+    "title": "Pascal’s Triangle",
+    "section": "",
+    "text": "Pascal’s triangle can be defined directly\npascal1 0 _ = 1\npascal1 _ 0 = 1\npascal1 n m = pascal1 (n-1) m + pascal1 n (m-1)\nThis direct implementation is very inefficient, much as the direct computation of the Fibonacci sequence\nfib 0 = 0\nfib 1 = 1\nfib n = fib (n-1) + fib (n-2)\nis inefficient. An elegant way to compute this sequence exploits sharing and laziness.\nfibs = 0 : 1 : zipWith (+) fibs (tail fibs)\nSo, for example, fib 6 == fibs!!6. (You can see the above definition and others on the Haskell wiki.) A nice exercise is to pull the same stunt with Pascal’s triangle. Instead of a list we need a tree and some obvious operations on it.\ndata T a = T a (T a) (T a)\n\nleft :: T a -&gt; T a\nleft (T _ l _) = l\n\nright :: T a -&gt; T a\nright (T _ _ r) = r\n\nvalue :: T a -&gt; a\nvalue (T x _ _) = x\n\nzipTreeWith :: (a -&gt; b -&gt; c) -&gt; T a -&gt; T b -&gt; T c\nzipTreeWith op (T x1 l1 r1) (T x2 l2 r2) =\n      T (op x1 x2) (zipTreeWith op l1 l2) (zipTreeWith op r1 r2)\nWe can now define a generic (replacing addition with an arbitrary operation op) Pascal’s triangle.\npascals' :: a -&gt; (a -&gt; a -&gt; a) -&gt; T a\npascals' i op = T i l r\n   where m = zipTreeWith op l r\n         l = leftone m\n         r = rightone m\n         leftone t = T i (leftone (left t)) t\n         rightone t = T i t (rightone (right t))\n(The above version is due to JS and I prefer it to the version I came up with.) We get what we want by specialising.\npascals :: T Integer\npascals = pascals' 1 (+)\nWe make it easy to get values out of the tree with this helper:\npascalsHelper n m = value $ (iterate right ((iterate left pascals)!!n))!!m\nFinally we can test it.\nmain = print $ and [pascalsHelper x y == pascal1 x y| x &lt;- [1..5], y &lt;- [1..5]]\n\nOriginally published on Blogspot, 27 August 2007."
+  },
+  {
+    "objectID": "posts/are-partial-functions-null-in-sheeps/index.html",
+    "href": "posts/are-partial-functions-null-in-sheeps/index.html",
+    "title": "Are partial functions null in sheep’s clothing?",
+    "section": "",
+    "text": "Are partial functions null in sheep’s clothing? For example\nlength [1,2,undefined]\nis 3, but what is the third (!!2) element? Kind of like inserting null into a list.\n\nOriginally published on Blogspot, 13 August 2007."
+  },
+  {
+    "objectID": "blog.html",
+    "href": "blog.html",
+    "title": "Blog",
+    "section": "",
+    "text": "Posts tagged  · show all\n\n\n\n\n  \n    27 Aug 2007\n    \n      Pascal's Triangle\n      Computing Pascal's triangle lazily in Haskell: the trick behind the infinite Fibonacci list, played on an infinite tree\n    \n  \n\n  \n    26 Aug 2007\n    \n      Formatting Haskell\n      Getting nicely colored literate Haskell onto a blog, with a little hacking of hscolour\n    \n  \n\n  \n    25 Aug 2007\n    \n      Relative Spreadsheets\n      Building a Haskell spreadsheet whose cells refer to each other by relative position, starting from sigfpe's loeb function\n    \n  \n\n  \n    13 Aug 2007\n    \n      Are partial functions null in sheep's clothing?\n      If a list can contain undefined, how different is that from null?\n    \n  \n\n  \n    25 Apr 2004\n    \n      The Inevitable First Post\n      Testing how Blogger handles quotes, code and line breaks\n    \n  \n\n\nNo matching items"
+  },
+  {
+    "objectID": "posts/formatting-haskell/index.html",
+    "href": "posts/formatting-haskell/index.html",
+    "title": "Formatting Haskell",
+    "section": "",
+    "text": "I’ve been experimenting with formatting Haskell for this blog and thought I would summarize my conclusions.\nMy needs are unsurprising: I want to write literate Haskell (LHS), have it look nice on the blog, and have the process be easy (in other words, mostly automated).\nOne possibility is to take the LHS, wrap it in &lt;pre&gt; tags and post it. This works, but I was curious to try hscolour. The current version (I got mine directly from darcs) supports LHS. A nice feature of hscolour is that it can output HTML with the formatting in the form CSS classes. Thus, I could factor out the appearance of my Haskell code into the embedded stylesheet of my blog template.\nThis left me with just one minor quibble. I wanted to hide the “&gt; ” with which every line of code in LHS starts. Unfortunately the current implementation of hscolour treats these as a regular Haskell token, so they get styled like any other operator. So after a little hacking of the hscolour source, I had a new hscolour that did exactly what I wanted.\nThe color scheme is nothing to write home about, but while tinkering with it I did discover a small quirk of how browsers interpret CSS (it might not even be a quirk – I should read the W3C spec). I wanted to style “&gt; ” with display:none. However with that property, if you cut and paste the post, you lose the “&gt; ”s. So instead I just made them the same color as the background.\nFinally I used an OMake script to automate compiling the code and converting it into HTML.\nIf I had a great deal of spare time, the following would be nice.\n\nIntegrate Pandoc into the process so my LHS can look more like text and yet be mechanically converted to pleasant HTML.\nAutomate the upload process using the blog’s XML API. Others have already done something similar.\n\n\nOriginally published on Blogspot, 26 August 2007."
+  },
+  {
+    "objectID": "posts/relative-spreadsheets/index.html",
+    "href": "posts/relative-spreadsheets/index.html",
+    "title": "Relative Spreadsheets",
+    "section": "",
+    "text": "A post of sigfpe discusses spreadsheets (and much more). He defines a beautiful function loeb:\nwhich allows one to define something similar to a (one dimensional) spreadsheet\nso loeb spreadsheet1 is [2,2]. It can be made more compelling with help of some sugar that makes functions into things we can add and subtract:\nthen we can define a more interesting spreadsheet:\nand loeb spreadsheet2 is [17,3,20,40,40,17]. However the functions living in each cell are absolute. If it were Excel, they would have dollar signs in them. Normal functions in a spreadsheet are best consider to be using relative addressing (this observation is due to JS). At this point you should read the second inspiration for this post, again by sigfpe where he discusses comonads and zippers. Repeating his definitions here, we make U into the zipper derived from a list and define functions to walk left and right along the list. We also make it into a functor.\nIt turns out that U is a comonad, but all we’ll ignore that and simply define the following two oddly-named functions.\nNext we define a function to walk an integer number of steps along the zipper and a one to access the nth element.\nArmed with all this we can define a new loeb function, similar to sigfpe’s except that it works in a relative way (which is interesting) but is much less general, since it only works with U.\nFinally we can define our Fibonacci spreadsheet.\n(At this point it’s hard not to think of The Evolution of a Haskell Programmer.) Now to test it, we define an obviously correct (and inefficient) computation of the Fibonacci sequence.\nTwo parting comments:"
+  },
+  {
+    "objectID": "posts/relative-spreadsheets/index.html#comments",
+    "href": "posts/relative-spreadsheets/index.html#comments",
+    "title": "Relative Spreadsheets",
+    "section": "Comments",
+    "text": "Comments\n\n\n\n\n\n\nNotesigfpe at August 26, 2007 at 4:03 PM\n\n\n\nNot just relative spreadsheets, infinite in both directions relative spreadsheets! :-)"
+  }
+]

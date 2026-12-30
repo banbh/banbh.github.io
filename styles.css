@@ -1,0 +1,7 @@
+/* Not in the .scss files, so that the font URL is resolved relative to the site root. */
+@font-face {
+  font-family: Jura;
+  src: url("fonts/jura-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}

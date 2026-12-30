@@ -1,0 +1,828 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss  xmlns:atom="http://www.w3.org/2005/Atom" 
+      xmlns:media="http://search.yahoo.com/mrss/" 
+      xmlns:content="http://purl.org/rss/1.0/modules/content/" 
+      xmlns:dc="http://purl.org/dc/elements/1.1/" 
+      version="2.0">
+<channel>
+<title>contravariant.org</title>
+<link>https://contravariant.org/blog.html</link>
+<atom:link href="https://contravariant.org/blog.xml" rel="self" type="application/rss+xml"/>
+<description>contravariant.org, a personal site.</description>
+<generator>quarto-1.10.19</generator>
+<lastBuildDate>Mon, 27 Aug 2007 04:00:00 GMT</lastBuildDate>
+<item>
+  <title>Pascal’s Triangle</title>
+  <link>https://contravariant.org/posts/pascals-triangle/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p><a href="http://en.wikipedia.org/wiki/Pascal's_triangle">Pascal’s triangle</a> can be defined directly</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb1-1">pascal1 <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span> _ <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb1-2">pascal1 _ <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb1-3">pascal1 n m <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> pascal1 (n<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) m <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> pascal1 n (m<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span></code></pre></div></div>
+<p>This direct implementation is very inefficient, much as the direct computation of the <a href="http://en.wikipedia.org/wiki/Fibonacci_sequence">Fibonacci sequence</a></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb2-1">fib <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb2-2">fib <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb2-3">fib n <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> fib (n<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> fib (n<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span></code></pre></div></div>
+<p>is inefficient. An elegant way to compute this sequence exploits sharing and laziness.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb3-1">fibs <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">zipWith</span> (<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span>) fibs (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tail</span> fibs)</span></code></pre></div></div>
+<p>So, for example, <code>fib 6 == fibs!!6</code>. (You can see <a href="http://www.haskell.org/haskellwiki/The_Fibonacci_sequence#Canonical_zipWith_implementation">the above definition and others</a> on the Haskell wiki.) A nice exercise is to pull the same stunt with Pascal’s triangle. Instead of a list we need a tree and some obvious operations on it.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb4-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">data</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> a (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> a) (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> a)</span>
+<span id="cb4-2"></span>
+<span id="cb4-3"><span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">left ::</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> a</span>
+<span id="cb4-4">left (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> _ l _) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> l</span>
+<span id="cb4-5"></span>
+<span id="cb4-6"><span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">right ::</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> a</span>
+<span id="cb4-7">right (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> _ _ r) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> r</span>
+<span id="cb4-8"></span>
+<span id="cb4-9"><span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">value ::</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> a</span>
+<span id="cb4-10">value (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> x _ _) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> x</span>
+<span id="cb4-11"></span>
+<span id="cb4-12"><span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">zipTreeWith ::</span> (a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> b <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> c) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> b <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> c</span>
+<span id="cb4-13">zipTreeWith op (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> x1 l1 r1) (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> x2 l2 r2) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span></span>
+<span id="cb4-14">      <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> (op x1 x2) (zipTreeWith op l1 l2) (zipTreeWith op r1 r2)</span></code></pre></div></div>
+<p>We can now define a generic (replacing addition with an arbitrary operation <code>op</code>) Pascal’s triangle.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb5-1"><span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">pascals' ::</span> a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> (a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> a) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> a</span>
+<span id="cb5-2">pascals' i op <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> i l r</span>
+<span id="cb5-3">   <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">where</span> m <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> zipTreeWith op l r</span>
+<span id="cb5-4">         l <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> leftone m</span>
+<span id="cb5-5">         r <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> rightone m</span>
+<span id="cb5-6">         leftone t <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> i (leftone (left t)) t</span>
+<span id="cb5-7">         rightone t <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> i t (rightone (right t))</span></code></pre></div></div>
+<p>(The above version is due to JS and I prefer it to the version I came up with.) We get what we want by specialising.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb6-1"><span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">pascals ::</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">T</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">Integer</span></span>
+<span id="cb6-2">pascals <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> pascals' <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> (<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span>)</span></code></pre></div></div>
+<p>We make it easy to get values out of the tree with this helper:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb7-1">pascalsHelper n m <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> value <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">iterate</span> right ((<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">iterate</span> left pascals)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!!</span>n))<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!!</span>m</span></code></pre></div></div>
+<p>Finally we can test it.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb8-1">main <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">print</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">and</span> [pascalsHelper x y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> pascal1 x y<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|</span> x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">..</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>], y <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">..</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>]]</span></code></pre></div></div>
+<div class="original-post">
+<p>Originally published on <a href="https://banbh.blogspot.com/2007/08/pascals-triangle.html">Blogspot</a>, 27 August 2007.</p>
+</div>
+
+
+
+ ]]></description>
+  <category>haskell</category>
+  <guid>https://contravariant.org/posts/pascals-triangle/</guid>
+  <pubDate>Mon, 27 Aug 2007 04:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>Formatting Haskell</title>
+  <link>https://contravariant.org/posts/formatting-haskell/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>I’ve been experimenting with formatting Haskell for this blog and thought I would summarize my conclusions.</p>
+<p>My needs are unsurprising: I want to write literate Haskell (LHS), have it look nice on the blog, and have the process be easy (in other words, mostly automated).</p>
+<p>One possibility is to take the LHS, wrap it in <code>&lt;pre&gt;</code> tags and post it. This works, but I was curious to try <a href="https://hackage.haskell.org/package/hscolour">hscolour</a>. The current version (I got mine directly from darcs) supports LHS. A nice feature of hscolour is that it can output HTML with the formatting in the form CSS classes. Thus, I could factor out the appearance of my Haskell code into the embedded stylesheet of my blog template.</p>
+<p>This left me with just one minor quibble. I wanted to hide the “&gt;&nbsp;” with which every line of code in LHS starts. Unfortunately the current implementation of hscolour treats these as a regular Haskell token, so they get styled like any other operator. So after a little hacking of the hscolour source, I had a new hscolour that did exactly what I wanted.</p>
+<p>The color scheme is nothing to write home about, but while tinkering with it I did discover a small quirk of how browsers interpret CSS (it might not even be a quirk – I should read the W3C spec). I wanted to style “&gt;&nbsp;” with <code>display:none</code>. However with that property, if you cut and paste the post, you lose the “&gt;&nbsp;”s. So instead I just made them the same color as the background.</p>
+<p>Finally I used an <a href="http://omake.metaprl.org">OMake</a> script to automate compiling the code and converting it into HTML.</p>
+<p>If I had a great deal of spare time, the following would be nice.</p>
+<ul>
+<li>Integrate <a href="https://pandoc.org">Pandoc</a> into the process so my LHS can look more like text and yet be mechanically converted to pleasant HTML.</li>
+<li>Automate the upload process using the blog’s XML API. Others <a href="http://www.serpentine.com/blog/2007/01/30/blogging-with-emacs-and-haskell-part-zero/">have already done something similar</a>.</li>
+</ul>
+<div class="original-post">
+<p>Originally published on <a href="https://banbh.blogspot.com/2007/08/formatting-haskell.html">Blogspot</a>, 26 August 2007.</p>
+</div>
+
+
+
+ ]]></description>
+  <guid>https://contravariant.org/posts/formatting-haskell/</guid>
+  <pubDate>Sun, 26 Aug 2007 04:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>Relative Spreadsheets</title>
+  <link>https://contravariant.org/posts/relative-spreadsheets/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>A post of sigfpe discusses <a href="http://blog.sigfpe.com/2006/11/from-l-theorem-to-spreadsheet.html">spreadsheets</a> (and much more). He defines a beautiful function <code>loeb</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb1-1"><span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">loeb ::</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">Functor</span> a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=&gt;</span> a (a x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> x) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> a x</span>
+<span id="cb1-2">loeb x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fmap</span> (\a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> a (loeb x)) x</span></code></pre></div></div>
+<p>which allows one to define something similar to a (one dimensional) spreadsheet</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb2-1">spreadsheet1 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> [<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">length</span>,\x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> x<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!!</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span></code></pre></div></div>
+<p>so <code>loeb spreadsheet1</code> is <code>[2,2]</code>. It can be made more compelling with help of some sugar that makes functions into things we can add and subtract:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb3-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">instance</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">Show</span> (x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> a)</span>
+<span id="cb3-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">instance</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">Eq</span> (x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> a)</span>
+<span id="cb3-3"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">instance</span> (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">Num</span> a,<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">Eq</span> a) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=&gt;</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">Num</span> (x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> a) <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">where</span></span>
+<span id="cb3-4">   <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fromInteger</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">const</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fromInteger</span></span>
+<span id="cb3-5">   f <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> g <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> \x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> f x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> g x</span>
+<span id="cb3-6">   f <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> g <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> \x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> f x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> g x</span>
+<span id="cb3-7">   <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">negate</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">negate</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span>)</span>
+<span id="cb3-8">   <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">abs</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">abs</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span>)</span>
+<span id="cb3-9">   <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">signum</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">signum</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span>)</span></code></pre></div></div>
+<p>then we can define a more interesting spreadsheet:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb4-1">spreadsheet2 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> [ (<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!!</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>), <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>, (<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!!</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span>(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!!</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>), (<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!!</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sum</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">take</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">17</span>]</span></code></pre></div></div>
+<p>and <code>loeb spreadsheet2</code> is <code>[17,3,20,40,40,17]</code>. However the functions living in each cell are <em>absolute</em>. If it were Excel, they would have dollar signs in them. Normal functions in a spreadsheet are best consider to be using <em>relative</em> addressing (this observation is due to JS). At this point you should read the second inspiration for this post, again by sigfpe where he discusses <a href="http://blog.sigfpe.com/2006/12/evaluating-cellular-automata-is.html">comonads and zippers</a>. Repeating his definitions here, we make <code>U</code> into the zipper derived from a list and define functions to walk left and right along the list. We also make it into a functor.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb5-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">data</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> [x] x [x]</span></code></pre></div></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb6-1">right (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> a b (c<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span>cs)) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> (b<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span>a) c cs</span>
+<span id="cb6-2">left  (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> (a<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span>as) b c) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> as a (b<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span>c)</span></code></pre></div></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb7-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">instance</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">Functor</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">where</span></span>
+<span id="cb7-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fmap</span> f (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> a b c) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map</span> f a) (f b) (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map</span> f c)</span></code></pre></div></div>
+<p>It turns out that <code>U</code> is a comonad, but all we’ll ignore that and simply define the following two oddly-named functions.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb8-1">cojoin a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tail</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">iterate</span> left a) a (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tail</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">iterate</span> right a)</span>
+<span id="cb8-2">coreturn (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> _ b _) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> b</span></code></pre></div></div>
+<p>Next we define a function to walk an integer number of steps along the zipper and a one to access the nth element.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb9-1">shift i u <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">iterate</span> (<span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> i<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">then</span> left <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> right) u) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!!</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">abs</span> i</span>
+<span id="cb9-2">at i u <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> coreturn (shift i u)</span></code></pre></div></div>
+<p>Armed with all this we can define a new <code>loeb</code> function, similar to sigfpe’s except that it works in a relative way (which is interesting) but is much less general, since it only works with <code>U</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb10-1"><span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">uzipWith ::</span> (a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> b <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> c) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> a <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> b <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> c</span>
+<span id="cb10-2">uzipWith op (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> laa a raa) (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> lbb b rbb) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">zipWith</span> op laa lbb) (op a b) (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">zipWith</span> op raa rbb)</span>
+<span id="cb10-3"><span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">uloeb ::</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> (<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> x) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> x</span>
+<span id="cb10-4">uloeb ff <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> uzipWith (<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>) ff (cojoin (uloeb ff))</span></code></pre></div></div>
+<p>Finally we can define our Fibonacci spreadsheet.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb11-1">fibSpreadsheet <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">repeat</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>) <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">repeat</span> (at (<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> at (<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)))</span></code></pre></div></div>
+<p>(At this point it’s hard not to think of <a href="https://people.willamette.edu/~fruehr/haskell/evolution.html">The Evolution of a Haskell Programmer</a>.) Now to test it, we define an obviously correct (and inefficient) computation of the Fibonacci sequence.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb12-1">fib <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb12-2">fib <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb12-3">fib n <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> fib (n<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> fib (n<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span></code></pre></div></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb13-1">main <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">do</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">let</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">U</span> _ _ rr <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> uloeb fibSpreadsheet</span>
+<span id="cb13-2">          <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">print</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map</span> fib [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">..</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">take</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span> rr</span></code></pre></div></div>
+<p>Two parting comments:</p>
+<ul>
+<li><code>uloeb fibSpreadsheet</code> is, in fact, efficient.</li>
+<li>The definition of <code>cojoin</code> could have used <code>repeat</code> instead of <code>iterate left</code> and <code>iterate right</code>, in which case <code>uloeb</code> would have ended up being an absolute version of this one, i.e., it would have similar to sigfpe’s <code>loeb</code> except not as general.</li>
+<li><code>uloeb</code> is not as general as I might have hoped. It would be nice if it worked with any functor, or perhaps comonad. Perhaps there is some other type class lurking here.</li>
+</ul>
+<div class="original-post">
+<p>Originally published on <a href="https://banbh.blogspot.com/2007/08/relative-spreadsheets.html">Blogspot</a>, 25 August 2007.</p>
+</div>
+<section id="comments" class="level2">
+<h2 class="anchored" data-anchor-id="comments">Comments</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><a href="https://www.blogger.com/profile/08096190433222340957">sigfpe</a> at August 26, 2007 at 4:03 PM
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Not just relative spreadsheets, infinite in both directions relative spreadsheets! :-)</p>
+</div>
+</div>
+
+
+</section>
+
+ ]]></description>
+  <category>haskell</category>
+  <guid>https://contravariant.org/posts/relative-spreadsheets/</guid>
+  <pubDate>Sat, 25 Aug 2007 04:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>Are partial functions null in sheep’s clothing?</title>
+  <link>https://contravariant.org/posts/are-partial-functions-null-in-sheeps/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>Are partial functions null in sheep’s clothing? For example</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode haskell code-with-copy"><code class="sourceCode haskell"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">length</span> [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>,<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>,<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">undefined</span>]</span></code></pre></div></div>
+<p>is 3, but what is the third (!!2) element? Kind of like inserting null into a list.</p>
+<div class="original-post">
+<p>Originally published on <a href="https://banbh.blogspot.com/2007/08/are-partial-functions-null-in-sheeps.html">Blogspot</a>, 13 August 2007.</p>
+</div>
+
+
+
+ ]]></description>
+  <category>haskell</category>
+  <guid>https://contravariant.org/posts/are-partial-functions-null-in-sheeps/</guid>
+  <pubDate>Mon, 13 Aug 2007 04:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>The Inevitable First Post</title>
+  <link>https://contravariant.org/posts/the-inevitable-first-post/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>My first post.</p>
+<blockquote class="blockquote">
+<p>A <strong>block</strong> quote with two lines</p>
+</blockquote>
+<p>Also, here is some code with a <code>printf</code></p>
+<pre><code>void main() {
+  printf("hello");
+}</code></pre>
+<p>So there. This should not be on a new line. Nor should this.<br>
+This should be on a new line.<br>
+<br>
+And this should be <strong>two</strong> lines down.</p>
+
+
+
+ ]]></description>
+  <guid>https://contravariant.org/posts/the-inevitable-first-post/</guid>
+  <pubDate>Sun, 25 Apr 2004 04:00:00 GMT</pubDate>
+</item>
+</channel>
+</rss>
